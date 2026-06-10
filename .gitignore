@@ -1,0 +1,8 @@
+*.vvp
+*.vcd
+program_accel.hex
+db/
+incremental_db/
+output_files/
+*.qws
+*.bak

@@ -1,0 +1,86 @@
+m255
+K4
+z2
+!s11f vlog 2020.1 2020.02, Feb 28 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dC:/RISCV32/mat-accel
+vmat_accel_slave
+Z1 DXx6 sv_std 3 std 0 22 VYECXdT12H8WgbUP_5Y6:3
+Z2 !s110 1780890279
+!i10b 1
+!s100 n`:7I9j8mP;cMP5j2_NCj0
+Z3 !s11b Dg1SIo80bB@j0V0VzS_@n1
+I7T9OX74lXncZE@giSQ:9k1
+Z4 VDg1SIo80bB@j0V0VzS_@n1
+S1
+R0
+w1780889255
+8hdl/mat_accel_slave.sv
+Fhdl/mat_accel_slave.sv
+!i122 0
+L0 14 174
+Z5 OV;L;2020.1;71
+r1
+!s85 0
+31
+Z6 !s108 1780890279.000000
+!s107 tb/tb_accel.sv|hdl/mat_accel_slave.sv|hdl/systolic_arr.sv|
+Z7 !s90 -sv|hdl/systolic_arr.sv|hdl/mat_accel_slave.sv|tb/tb_accel.sv|
+!i113 1
+o-sv
+Z8 tCvgOpt 0
+vsystolic_arr
+R1
+R2
+!i10b 1
+!s100 ^D9KFCIN=5JN7l^m_3hX`2
+R3
+INdl3G1i<NI21gQg@o=87e2
+R4
+S1
+R0
+w1780889160
+8hdl/systolic_arr.sv
+Fhdl/systolic_arr.sv
+!i122 0
+L0 1 100
+R5
+r1
+!s85 0
+31
+R6
+Z9 !s107 tb/tb_accel.sv|hdl/mat_accel_slave.sv|hdl/systolic_arr.sv|
+R7
+!i113 1
+o-sv
+R8
+vtb_accel
+R1
+R2
+!i10b 1
+!s100 BbfY9]PezJGlYNGH2[eUZ0
+R3
+I9DlGzbc2jo95T300Hicmb1
+R4
+S1
+R0
+w1780890158
+8tb/tb_accel.sv
+Ftb/tb_accel.sv
+!i122 0
+L0 17 181
+R5
+r1
+!s85 0
+31
+R6
+R9
+R7
+!i113 1
+o-sv
+R8

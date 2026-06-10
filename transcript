@@ -1,0 +1,82 @@
+# vsim -c tb_accel -do "run -all; quit" 
+# Start time: 23:44:48 on Jun 07,2026
+# Loading sv_std.std
+# Loading work.tb_accel
+# Loading work.mat_accel_slave
+# Loading work.systolic_arr
+# run -all
+# cyc 1 | status=00000000 | rdata=00000000
+# cyc 2 | status=00000000 | rdata=00000000
+# cyc 3 | status=00000000 | rdata=00000000
+# writing matrix A...
+# cyc 4 | status=00000000 | rdata=00000000
+# cyc 5 | status=00000000 | rdata=00000001
+# cyc 6 | status=00000000 | rdata=00000001
+# cyc 7 | status=00000000 | rdata=00000001
+# cyc 8 | status=00000000 | rdata=00000001
+# cyc 9 | status=00000000 | rdata=00000001
+# cyc 10 | status=00000000 | rdata=00000001
+# cyc 11 | status=00000000 | rdata=00000001
+# cyc 12 | status=00000000 | rdata=00000001
+# cyc 13 | status=00000000 | rdata=00000001
+# cyc 14 | status=00000000 | rdata=00000001
+# cyc 15 | status=00000000 | rdata=00000001
+# cyc 16 | status=00000000 | rdata=00000001
+# cyc 17 | status=00000000 | rdata=00000001
+# cyc 18 | status=00000000 | rdata=00000001
+# cyc 19 | status=00000000 | rdata=00000001
+# cyc 20 | status=00000000 | rdata=00000001
+# writing matrix B...
+# cyc 21 | status=00000000 | rdata=00000001
+# cyc 22 | status=00000000 | rdata=00000001
+# cyc 23 | status=00000000 | rdata=00000001
+# cyc 24 | status=00000000 | rdata=00000001
+# cyc 25 | status=00000000 | rdata=00000001
+# cyc 26 | status=00000000 | rdata=00000001
+# cyc 27 | status=00000000 | rdata=00000001
+# cyc 28 | status=00000000 | rdata=00000001
+# cyc 29 | status=00000000 | rdata=00000001
+# cyc 30 | status=00000000 | rdata=00000001
+# cyc 31 | status=00000000 | rdata=00000001
+# cyc 32 | status=00000000 | rdata=00000001
+# cyc 33 | status=00000000 | rdata=00000001
+# cyc 34 | status=00000000 | rdata=00000001
+# cyc 35 | status=00000000 | rdata=00000001
+# cyc 36 | status=00000000 | rdata=00000001
+# cyc 37 | status=00000000 | rdata=00000001
+# sending START...
+# cyc 38 | status=00000000 | rdata=00000001
+# cyc 39 | status=00000000 | rdata=00000001
+# waiting for DONE...
+# cyc 40 | status=00000000 | rdata=00000001
+# cyc 41 | status=00000000 | rdata=00000001
+# cyc 42 | status=00000000 | rdata=00000001
+# cyc 43 | status=00000000 | rdata=00000001
+# cyc 44 | status=00000000 | rdata=00000001
+# cyc 45 | status=00000000 | rdata=00000001
+# cyc 46 | status=00000001 | rdata=00000002
+# cyc 47 | status=00000001 | rdata=00000002
+# DONE asserted after computation
+# reading result C...
+# cyc 48 | status=00000001 | rdata=00000002
+# cyc 49 | status=00000001 | rdata=00000003
+# cyc 50 | status=00000001 | rdata=00000004
+# cyc 51 | status=00000001 | rdata=00000005
+# cyc 52 | status=00000001 | rdata=00000006
+# cyc 53 | status=00000001 | rdata=00000007
+# cyc 54 | status=00000001 | rdata=00000008
+# cyc 55 | status=00000001 | rdata=00000009
+# cyc 56 | status=00000001 | rdata=0000000a
+# cyc 57 | status=00000001 | rdata=0000000b
+# cyc 58 | status=00000001 | rdata=0000000c
+# cyc 59 | status=00000001 | rdata=0000000d
+# cyc 60 | status=00000001 | rdata=0000000e
+# cyc 61 | status=00000001 | rdata=0000000f
+# cyc 62 | status=00000001 | rdata=00000010
+# ------------------------------
+# ALL PASS — 16/16 elements correct
+# ------------------------------
+# ** Note: $finish    : tb/tb_accel.sv(185)
+#    Time: 625 ns  Iteration: 1  Instance: /tb_accel
+# End time: 23:44:49 on Jun 07,2026, Elapsed time: 0:00:01
+# Errors: 0, Warnings: 0

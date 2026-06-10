@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RV32IM x Matrix Accelerator</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="notebook">
+      <header class="cover">
+        <p class="byline">Rohtak Patwardhan</p>
+        <h1>RV32IM CPU + 4x4 matrix accelerator</h1>
+        <p class="intro">
+          As a summer project, I decided to build an RV32I CPU from scratch
+          using SystemVerilog. Upon completing it, I wanted to increase its
+          capacity to do higher-level computations in a shorter duration of
+          time. I was interested in parallel and distributed computing, and
+          learned about AXI4-Lite and how the handshaking allows for
+          reading/writing data. Matrix multiply felt like a good test because
+          it's relatively simple to understand but hefty work for a CPU. Thus,
+          using AXI4-Lite style registers, a Cyclone V FPGA target, and some
+          HDL code helped accelerate the matrix multiplication by ~175x on the
+          raw compute kernel (and ~10.9x end-to-end once you include moving the
+          data in and out over AXI4-Lite).
+        </p>
+      </header>
+
+      <section class="note">
+        <h2>Why I tried this</h2>
+        <p>
+          A 4x4 matrix multiply works fine in software, but the RV32IM CPU, or
+          at least my original design, had to run roughly 1050 instructions
+          consisting of load, multiply, and add over and over to compute every
+          single C[i][j] for the A x B 4x4 matrix computation. I wanted the CPU
+          to stay general-purpose, but have a small helper or accelerator for
+          this one repeated job. Also, being interested in computer architecture
+          and hardware acceleration as I move towards work for FPGA and parallel
+          and distributed computing, I thought it would be a useful way to learn
+          more about this communication protocol and speed optimization.
+        </p>
+      </section>
+
+      <section class="walkthrough">
+        <div class="walkthrough-copy">
+          <p class="eyebrow">Current step</p>
+          <h2 id="storyTitle">Doing this in the CPU is merely inefficient, lol</h2>
+          <p id="storyText">
+            A 4x4 matrix multiply works fine in software, but it repeats the
+            same load, multiply, and add pattern over and over.
+          </p>
+          <div class="story-actions">
+            <button id="prevStepBtn" class="small-btn" type="button">Back</button>
+            <button id="nextStepBtn" class="small-btn" type="button">Next step</button>
+            <button id="detailsBtn" class="small-btn quiet-btn" type="button">Show hardware details</button>
+          </div>
+        </div>
+
+        <ol class="timeline" aria-label="Accelerator sequence">
+          <li><button class="step current" type="button" data-step="0">CPU has work</button></li>
+          <li><button class="step" type="button" data-step="1">send matrices</button></li>
+          <li><button class="step" type="button" data-step="2">press start</button></li>
+          <li><button class="step" type="button" data-step="3">helper multiplies</button></li>
+          <li><button class="step" type="button" data-step="4">read answer</button></li>
+        </ol>
+      </section>
+
+      <section class="system-stage" aria-label="CPU and accelerator architecture">
+        <div class="chip cpu-chip">
+          <div class="chip-header">
+            <span class="chip-kicker detail-text">module u_cpu</span>
+            <h2>RISC-V CPU</h2>
+          </div>
+          <div class="pipeline">
+            <span>fetch</span>
+            <span>decode</span>
+            <span>execute</span>
+            <span>memory</span>
+            <span>writeback</span>
+          </div>
+          <div class="signal-list detail-text">
+            <p><b>dmem_addr</b> effective address from ALU</p>
+            <p><b>dmem_wdata</b> rs2 write payload</p>
+            <p><b>dmem_rdata</b> muxed memory or accelerator return</p>
+          </div>
+        </div>
+
+        <div class="interconnect">
+          <div class="decode">
+            <span>Address decoder</span>
+            <strong class="plain-text">normal memory or accelerator</strong>
+            <strong class="detail-text">dmem_addr[31:8] == 24'h100000</strong>
+          </div>
+          <div class="bus">
+            <span class="pulse pulse-a"></span>
+            <span class="pulse pulse-b"></span>
+            <span class="pulse pulse-c"></span>
+            <p class="plain-text">CPU store / load</p>
+            <p class="detail-text">AXI4-Lite</p>
+          </div>
+          <div class="channels detail-text">
+            <span>AW/W</span>
+            <span>B</span>
+            <span>AR</span>
+            <span>R</span>
+          </div>
+        </div>
+
+        <div class="chip accel-chip">
+          <div class="chip-header">
+            <span class="chip-kicker detail-text">module u_accel</span>
+            <h2>Matrix helper</h2>
+          </div>
+          <div class="systolic" id="systolicGrid" aria-label="4 by 4 accelerator processing elements"></div>
+          <div class="statebar">
+            <span id="busyLed">BUSY</span>
+            <span id="doneLed">DONE</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="note two-col">
+        <div>
+          <h2>Software version</h2>
+          <p>Nested loops where you load A &amp; B, multiply, add, and then store C. It's clear but numerous instructions, which takes a lot of time.</p>
+        </div>
+        <div>
+          <h2>Hardware-helper version</h2>
+          <p>Write Matrices A and B, write START, wait for DONE, then read Matrix C through the AXI4-Lite-style memory-mapped interface.</p>
+        </div>
+      </section>
+
+      <section class="note">
+        <h2>What changed?</h2>
+        <div class="stats-grid" aria-label="Software and hardware performance comparison">
+          <div class="stat-card">
+            <span>Software matmul</span>
+            <strong>1050</strong>
+            <p>CPU cycles for the compute loop (1110 end-to-end)</p>
+          </div>
+          <div class="stat-card">
+            <span>Accelerator compute</span>
+            <strong>6</strong>
+            <p>cycles inside the systolic array</p>
+          </div>
+          <div class="stat-card">
+            <span>Accelerator end-to-end</span>
+            <strong>102</strong>
+            <p>cycles incl. writing A/B and reading C over AXI4-Lite</p>
+          </div>
+          <div class="stat-card punchline">
+            <span>Kernel speedup</span>
+            <strong>~175x</strong>
+            <p>raw compute (1050 → 6 cycles)</p>
+          </div>
+          <div class="stat-card punchline">
+            <span>End-to-end speedup</span>
+            <strong>~10.9x</strong>
+            <p>full offload; single-beat AXI I/O dominates</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="note code-note">
+        <h2>What the CPU sees</h2>
+        <pre><code>write A (16 words) -> 0x10000000
+write B (16 words) -> 0x10000040
+write START=1      -> 0x10000080
+poll  DONE         -> 0x10000084
+read  C (16 words) -> 0x10000088</code></pre>
+      </section>
+
+      <section class="note memory-note">
+        <div>
+          <h2>Memory map</h2>
+          <p>
+            The CPU uses normal load and store. The address decides whether the
+            access goes to data memory or the matrix helper.
+          </p>
+        </div>
+        <div class="memory-map linear-memory" aria-label="Linear memory map highlight diagram">
+          <div class="mem-row mem-large" data-mem="data">
+            <span class="addr">0x00000000</span>
+            <strong>data memory</strong>
+            <em>regular loads/stores, stack/data area</em>
+            <span class="addr end">0x00000FFF</span>
+          </div>
+          <div class="mem-gap">address decoder jumps to accelerator space</div>
+          <div class="mem-row" data-mem="a">
+            <span class="addr">0x10000000</span>
+            <strong>Matrix A registers</strong>
+            <em>A[0] A[1] ... A[15]</em>
+            <span class="addr end">0x1000003C</span>
+          </div>
+          <div class="mem-row" data-mem="b">
+            <span class="addr">0x10000040</span>
+            <strong>Matrix B registers</strong>
+            <em>B[0] B[1] ... B[15]</em>
+            <span class="addr end">0x1000007C</span>
+          </div>
+          <div class="mem-row" data-mem="control">
+            <span class="addr">0x10000080</span>
+            <strong>START control</strong>
+            <em>write 1 to begin</em>
+          </div>
+          <div class="mem-row" data-mem="status">
+            <span class="addr">0x10000084</span>
+            <strong>BUSY / DONE status</strong>
+            <em>bit 0 = busy, bit 1 = done</em>
+          </div>
+          <div class="mem-row" data-mem="result">
+            <span class="addr">0x10000088</span>
+            <strong>Matrix C result</strong>
+            <em>C[0] C[1] ... C[15]</em>
+            <span class="addr end">0x100000C4</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="workbench">
+        <div class="panel controls-panel">
+          <div class="panel-title">
+            <p class="eyebrow">Tiny demo</p>
+            <h2>Change the matrices</h2>
+          </div>
+
+          <div class="matrix-editor">
+            <div>
+              <h3>Matrix A <span class="detail-text">@ 0x10000000</span></h3>
+              <div class="matrix inputs" id="matrixA"></div>
+            </div>
+            <div>
+              <h3>Matrix B <span class="detail-text">@ 0x10000040</span></h3>
+              <div class="matrix inputs" id="matrixB"></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="runBtn" type="button">Play walkthrough</button>
+            <button id="identityBtn" type="button">Identity A</button>
+            <button id="patternBtn" type="button">Pattern B</button>
+          </div>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="panel-title">
+            <p class="eyebrow">Answer</p>
+            <h2>Matrix C</h2>
+          </div>
+          <div class="matrix result" id="matrixC"></div>
+          <div class="status-readout">
+            <span>Status <span class="detail-text">@ 0x10000084</span></span>
+            <strong id="statusWord">0x00000002</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="note">
+        <h2>What happens if you enter a negative number?</h2>
+        <p>
+          The accelerator uses unsigned 32-bit values. In the demo and in the
+          real model, the result is also shown as an unsigned 32-bit value, so
+          -1 wraps around to 4294967295, which is the same 32 bits read in base
+          10 after wrapping modulo 2<sup>32</sup>. This may look strange at first or
+          incorrect, but it matches the interpretation used by the hardware
+          model.
+        </p>
+      </section>
+
+      <section class="register-map detail-text">
+        <div class="map-row active">
+          <span>0x000 - 0x03C</span>
+          <strong>Matrix A input</strong>
+          <em>16 x 32-bit words</em>
+        </div>
+        <div class="map-row">
+          <span>0x040 - 0x07C</span>
+          <strong>Matrix B input</strong>
+          <em>16 x 32-bit words</em>
+        </div>
+        <div class="map-row">
+          <span>0x080</span>
+          <strong>Control</strong>
+          <em>bit 0 START</em>
+        </div>
+        <div class="map-row">
+          <span>0x084</span>
+          <strong>Status</strong>
+          <em>bit 1 DONE, bit 0 BUSY</em>
+        </div>
+        <div class="map-row">
+          <span>0x088 - 0x0C4</span>
+          <strong>Result C output</strong>
+          <em>16 x 32-bit words</em>
+        </div>
+      </section>
+
+      <section class="note learned">
+        <h2>What I learned</h2>
+        <ul>
+          <li>How to expose a CPU data-memory interface.</li>
+          <li>How handshaking works and the AWVALID, AWREADY, AWADDR, WVALID, WREADY, WDATA, WSTRB, BVALID, BREADY, BRESP, ARVALID, ARREADY, ARADDR, RVALID, RREADY, RDATA, and RRESP signals in AXI4-Lite.</li>
+          <li>How offloading work to a separate component can help run some operations faster.</li>
+          <li>The value of parallel computing in a broader context.</li>
+        </ul>
+      </section>
+
+      <footer class="footer-note">
+        Rohtak Patwardhan, June 2026
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
